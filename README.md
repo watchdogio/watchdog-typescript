@@ -1,12 +1,12 @@
 # Watchdog for TypeScript
 
-[![GitHub v0.1.0](https://img.shields.io/badge/GitHub-v0.1.0-24292f)](https://github.com/watchdogio/watchdog-typescript/releases/tag/v0.1.0)
+[![GitHub v0.1.1](https://img.shields.io/badge/GitHub-v0.1.1-24292f)](https://github.com/watchdogio/watchdog-typescript/releases/tag/v0.1.1)
 
 A typed Fetch client with exported `Tracker`, `Event` and `Options` types. Choose either this package or the [sibling client](https://github.com/watchdogio/watchdog-javascript). They send the same events.
 
 ## Install
 
-[Download the v0.1.0 source](https://github.com/watchdogio/watchdog-typescript/archive/refs/tags/v0.1.0.zip) or see [Development](#development) for local setup. For current registry availability, check the [release notes](https://github.com/watchdogio/watchdog-typescript/releases/tag/v0.1.0).
+[Download the v0.1.1 source](https://github.com/watchdogio/watchdog-typescript/archive/refs/tags/v0.1.1.zip) or see [Development](#development) for local setup. For current registry availability, check the [release notes](https://github.com/watchdogio/watchdog-typescript/releases/tag/v0.1.1).
 
 Choose one registry. Both deliver an ES module for browsers, workers and Node.js 20+.
 
@@ -75,3 +75,7 @@ Requests describe the device making the call. Native apps usually omit `Origin`.
 ## Development
 
 Use Node.js 20+ and run `npm ci`, then `npm test`. The build generates ESM and TypeScript declarations in `dist/`. Inspect files with `npm pack --dry-run` and `deno publish --dry-run --config jsr.json`.
+
+## License
+
+[MIT](https://github.com/watchdogio/watchdog-typescript/blob/v0.1.1/LICENSE) · Copyright 2026 Watchdog.io

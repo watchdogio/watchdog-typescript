@@ -1,11 +1,12 @@
 {
   "name": "@watchdogio/typescript",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "description": "Consent-driven Watchdog analytics for browsers, workers and Node.js",
   "homepage": "https://watchdog.io/docs/native-apps",
   "repository": "github:watchdogio/watchdog-typescript",
   "author": "Watchdog.io",
+  "license": "MIT",
   "engines": {
     "node": ">=20"
   },
