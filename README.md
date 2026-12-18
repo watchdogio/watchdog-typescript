@@ -1,10 +1,12 @@
 # Watchdog for TypeScript
 
+[![GitHub v0.1.0](https://img.shields.io/badge/GitHub-v0.1.0-24292f)](https://github.com/watchdogio/watchdog-typescript/releases/tag/v0.1.0)
+
 A typed Fetch client with exported `Tracker`, `Event` and `Options` types. Choose either this package or the [sibling client](https://github.com/watchdogio/watchdog-javascript). They send the same events.
 
 ## Install
 
-Version 0.1.0 is in preparation. The registry commands below apply after publication. For local testing, see [Development](#development).
+[Download the v0.1.0 source](https://github.com/watchdogio/watchdog-typescript/archive/refs/tags/v0.1.0.zip) or see [Development](#development) for local setup. For current registry availability, check the [release notes](https://github.com/watchdogio/watchdog-typescript/releases/tag/v0.1.0).
 
 Choose one registry. Both deliver an ES module for browsers, workers and Node.js 20+.
 
