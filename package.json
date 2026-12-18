@@ -1,0 +1,35 @@
+{
+  "name": "@watchdogio/typescript",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Consent-driven Watchdog analytics for browsers, workers and Node.js",
+  "homepage": "https://watchdog.io/docs/native-apps",
+  "repository": "github:watchdogio/watchdog-typescript",
+  "author": "Watchdog.io",
+  "engines": {
+    "node": ">=20"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/watchdog.d.ts",
+      "default": "./dist/watchdog.js"
+    }
+  },
+  "types": "./dist/watchdog.d.ts",
+  "files": [
+    "dist/watchdog.js",
+    "dist/watchdog.d.ts"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "test": "node test.mjs",
+    "build": "tsc --target ES2022 --module ES2022 --strict --exactOptionalPropertyTypes --declaration --outDir dist watchdog.ts",
+    "prepack": "npm run build",
+    "pretest": "npm run build"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { tracker } from './watchdog.ts'
+import { tracker } from './dist/watchdog.js'
 
 const send = tracker('https://example.org/insights', 'wd_demo')
 let calls = 0
@@ -21,3 +21,25 @@ await assert.rejects(send('pageview', '/?email=x'))
 await assert.rejects(send('Action', '/', { detail: 'x'.repeat(2048) }))
 assert.throws(() => tracker('http://example.org', 'wd_demo'))
 assert.equal(calls, 1)
+// Client behavior with an isolated transport.
+const sent = []
+const client = tracker('https://example.org/insights', 'wd_demo', {
+  fetch: async (_, init) => {
+    assert.equal(init.referrerPolicy, 'no-referrer')
+    assert.ok(init.signal)
+    sent.push(JSON.parse(init.body))
+    return new Response(null, { status: 202 })
+  },
+})
+const view = { name: 'pageview', path: '/catalog' }
+assert.equal(await client.pageview('/catalog'), 202)
+assert.deepEqual(sent[0].events, [{ ...view, props: {} }])
+await client.batch(Array(10).fill(view))
+assert.equal(sent[1].events.length, 10)
+for (const events of [[], Array(11).fill(view), [view, { ...view, path: '/#x' }]]) {
+  await assert.rejects(client.batch(events))
+}
+await assert.rejects(client('Buy', '/', { quantity: 1 }))
+await assert.rejects(client('Buy', '/', new Date()))
+assert.throws(() => tracker('https://user@example.org/', 'site'))
+assert.equal(sent.length, 2)

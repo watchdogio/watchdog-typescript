@@ -1,43 +1,75 @@
 # Watchdog for TypeScript
 
-Send a screen view or a custom action to your [Watchdog](https://watchdog.io) site. Each call submits one event and returns the HTTP status. Run the example only after consent and replace the sample values with your public site ID and your own HTTPS endpoint.
+A typed Fetch client with exported `Tracker`, `Event` and `Options` types. Choose either this package or the [sibling client](https://github.com/watchdogio/watchdog-javascript). They send the same events.
 
-## Set up
+## Install
 
-Copy `watchdog.ts` into your project. Use a modern browser with fetch and AbortSignal.timeout or Node.js 22.18+. For a browser, use a same-origin endpoint.
+Version 0.1.0 is in preparation. The registry commands below apply after publication. For local testing, see [Development](#development).
 
-Configure [POST /insights](https://watchdog.io/docs/first-party#wire-contract-for-any-server) on your server. Keep the proxy key there. Use a fixed URL from trusted configuration. A native client typically sends no Origin header. For strict websites use a separate app site with relaxed origins. Never invent an Origin.
+Choose one registry. Both deliver an ES module for browsers, workers and Node.js 20+.
 
-## Record an event
+```sh
+npm install @watchdogio/typescript
+# or, in a Deno project
+deno add jsr:@watchdogio/typescript
+```
+
+Deno needs network permission for the endpoint, for example `deno run --allow-net=example.org app.ts`.
+
+## Record a view and an action
+
+Use your public site ID and your own [first-party HTTPS endpoint](https://watchdog.io/docs/first-party#wire-contract-for-any-server). Keep the proxy key on the server. Run these calls only after consent.
 
 ```typescript
-import { tracker } from './watchdog.ts'
+import { tracker } from "@watchdogio/typescript"
 
-const send = tracker('https://example.org/insights', 'wd_YOUR_SITE_ID')
-const status = await send('pageview', '/catalog')
-const action = await send('SortChanged', '/catalog', { sort: 'price' })
+const send = tracker("https://example.org/insights", "wd_YOUR_SITE_ID")
+const viewStatus = await send.pageview("/catalog")
+const actionStatus = await send("SortChanged", "/catalog", { sort: "price" })
 ```
 
-For automatic browser tracking, use this [embed](https://watchdog.io/docs/tracker) after consent instead of sending manual pageviews. Your first-party route must serve the script on GET. Once loaded, call `window.watchdog.track("SortChanged", { sort: "price" })` for custom events. Its boolean result indicates local validation only.
+Use string property values. Each call resolves to a status number. Invalid input, blocked redirects, network errors and timeouts reject the promise. Configure the timeout or inject a Fetch-compatible function with the third argument, for example `{ timeoutMs: 3000 }`. Credentials and referrers are omitted.
 
-```html
-<script defer src="/insights" data-endpoint="/insights" data-site="wd_YOUR_SITE_ID"></script>
+### Send related actions together
+
+```typescript
+const status = await send.batch([
+  { name: "SortChanged", path: "/catalog", props: { sort: "price" } },
+  { name: "FiltersApplied", path: "/catalog" }
+])
 ```
 
-Use `pageview` once per visible screen change. An action like `SortChanged` counts separately and does not extend the five-minute online window. Use stable paths without queries, fragments, user IDs or search terms. Keep labels and properties free of personal data. Watchdog stores them in your archive.
+A batch accepts 1–10 events for the same visitor and site. They share one receipt time. The full batch is validated before any request.
 
-## Check delivery
+### Browser frameworks
 
-| Result | Meaning |
+Use a same-origin endpoint. In React, Vue or Svelte, send actions from the interaction handler after the state change succeeds. Avoid firing during rendering. This example handles a failed request without blocking the UI.
+
+```typescript
+function onPriceSort() {
+  void send("SortChanged", "/catalog", { sort: "price" })
+    .catch(() => console.warn("Delivery unknown"))
+}
+```
+
+For automatic pageviews, use the [browser embed](https://watchdog.io/docs/tracker) after consent and omit manual pageviews to avoid duplicates.
+
+## What gets counted
+
+Send one `pageview` per visible screen change. A custom action such as `SortChanged` counts separately and does not extend the five-minute online window. Use stable paths like `/catalog` without queries, fragments or customer IDs. Properties are stored in your archive. Leave personal information out.
+
+Names must be nonblank and fit in 80 UTF-8 bytes. Paths start with `/` and fit in 1,024 bytes. Serialized properties have a 2,048-byte limit. The entire request must fit in 32,768 bytes.
+
+| Result | How to handle it |
 | --- | --- |
-| 202 | Accepted. Look for the path or action in Real-time. |
-| 204 | Discarded. Do not retry. |
-| 400 or 413 | Check JSON, UTF-8 byte limits and field names. |
-| 403 or 404 | Check site, route, server key and origin settings. |
-| Other status or network failure | Delivery is unconfirmed. Avoid automatic retries to prevent duplicates. |
+| 202 | Accepted. Check the screen or action in Real-time. |
+| 204 | Dropped. Do not retry. |
+| 400 or 413 | Check field names, types and UTF-8 sizes. |
+| 403 or 404 | Check your site ID, proxy route, key and origin policy. |
+| Other status or transport failure | Delivery is uncertain. Replaying the event can double count it. |
 
-The [collection guide](https://watchdog.io/docs/native-apps) covers the wire format. These calls represent the device sending them. A backend sending requests on behalf of visitors must follow the [proxy rules](https://watchdog.io/docs/first-party) to preserve visitor attribution.
+Requests describe the device making the call. Native apps usually omit `Origin`. For strict websites, use a separate app site with relaxed origins. Never fabricate an origin. For server-side forwarding, follow the [proxy rules](https://watchdog.io/docs/first-party) to preserve visitor attribution. See the [collection guide](https://watchdog.io/docs/native-apps) for the wire format.
 
-## Test locally
+## Development
 
-Run `node test.mjs` with Node.js 22.18+. Type-check with `tsc --strict --noEmit --target ES2022 watchdog.ts`.
+Use Node.js 20+ and run `npm ci`, then `npm test`. The build generates ESM and TypeScript declarations in `dist/`. Inspect files with `npm pack --dry-run` and `deno publish --dry-run --config jsr.json`.
