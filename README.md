@@ -1,19 +1,21 @@
 # Watchdog for TypeScript
 
-[![GitHub v0.1.1](https://img.shields.io/badge/GitHub-v0.1.1-24292f)](https://github.com/watchdogio/watchdog-typescript/releases/tag/v0.1.1)
+[![GitHub v0.1.1](https://img.shields.io/badge/GitHub-v0.1.1-24292f)](https://github.com/watchdogio/watchdog-typescript/releases/tag/v0.1.1) [![npm pending](https://img.shields.io/badge/npm-pending-966100)](#install) [![JSR v0.1.1](https://img.shields.io/badge/JSR-v0.1.1-007a5a)](https://jsr.io/@watchdogio/typescript)
 
 A typed Fetch client with exported `Tracker`, `Event` and `Options` types. Choose either this package or the [sibling client](https://github.com/watchdogio/watchdog-javascript). They send the same events.
 
 ## Install
 
-[Download the v0.1.1 source](https://github.com/watchdogio/watchdog-typescript/archive/refs/tags/v0.1.1.zip) or see [Development](#development) for local setup. For current registry availability, check the [release notes](https://github.com/watchdogio/watchdog-typescript/releases/tag/v0.1.1).
-
-Choose one registry. Both deliver an ES module for browsers, workers and Node.js 20+.
+Install from [JSR](https://jsr.io/@watchdogio/typescript) in a Deno project.
 
 ```sh
-npm install @watchdogio/typescript
-# or, in a Deno project
-deno add jsr:@watchdogio/typescript
+deno add jsr:@watchdogio/typescript@0.1.1
+```
+
+For Node.js 20+ or browser bundlers, install the release tarball while npm publication is pending.
+
+```sh
+npm install https://github.com/watchdogio/watchdog-typescript/releases/download/v0.1.1/watchdogio-typescript-0.1.1.tgz
 ```
 
 Deno needs network permission for the endpoint, for example `deno run --allow-net=example.org app.ts`.
